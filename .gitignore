@@ -1,0 +1,27 @@
+# =========================
+# Laravel
+# =========================
+/vendor/
+/node_modules/
+.env
+/storage/*.key
+/storage/logs/
+/storage/framework/
+/bootstrap/cache/
+
+# =========================
+# Flutter
+# =========================
+/build/
+/.dart_tool/
+/.flutter-plugins
+/.flutter-plugins-dependencies
+
+# =========================
+# IDE & OS
+# =========================
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
