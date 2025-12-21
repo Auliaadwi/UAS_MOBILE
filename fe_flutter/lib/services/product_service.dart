@@ -1,0 +1,71 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../models/product.dart';
+import '../config/api.dart';
+
+class ProductService {
+  static Future<List<Product>> getProducts() async {
+    final res = await http.get(
+      Uri.parse('${Api.baseUrl}/products'),
+      headers: {'Accept': 'application/json'},
+    );
+
+    if (res.statusCode != 200) {
+      throw Exception('Gagal load produk');
+    }
+
+    final jsonData = json.decode(res.body);
+    final List list = jsonData['data'];
+
+    return list.map((e) => Product.fromJson(e)).toList();
+  }
+
+  static Future<void> deleteProduct(int id) async {
+    await http.delete(
+      Uri.parse('${Api.baseUrl}/products/$id'),
+      headers: {'Accept': 'application/json'},
+    );
+  }
+
+  static Future<void> createProduct(Map<String, dynamic> data, String? token) async {
+    final headers = {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
+
+    final res = await http.post(
+      Uri.parse('${Api.baseUrl}/products'),
+      headers: headers,
+      body: json.encode(data),
+    );
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      // include response body for easier debugging (e.g. 401 details)
+      final body = res.body;
+      // print to console for developer debugging
+      // ignore: avoid_print
+      print('createProduct failed: ${res.statusCode} - $body');
+      throw Exception('Gagal membuat produk (${res.statusCode}): $body');
+    }
+  }
+
+  static Future<void> updateProduct(int id, Map<String, dynamic> data, String? token) async {
+    final headers = {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
+
+    final res = await http.put(
+      Uri.parse('${Api.baseUrl}/products/$id'),
+      headers: headers,
+      body: json.encode(data),
+    );
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      final body = res.body;
+      // ignore: avoid_print
+      print('updateProduct failed: ${res.statusCode} - $body');
+      throw Exception('Gagal update produk (${res.statusCode}): $body');
+    }
+  }
+}
