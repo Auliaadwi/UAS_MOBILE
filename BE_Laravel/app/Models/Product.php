@@ -3,33 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
-
+    use SoftDeletes;
     protected $fillable = [
-        'sku',
-        'name',
-        'category_id',
-        'cost_price',
-        'sell_price',
-        'stock',
-        'unit',
-        'image',
-        'active'
-    ];
-
-    protected $casts = [
-        'cost_price' => 'decimal:2',
-        'sell_price' => 'decimal:2',
-        'active' => 'boolean',
-    ];
-
-    protected $attributes = [
-        'unit' => 'pcs',
-        'active' => 1,
-        'stock' => 0,
-        'cost_price' => 0,
+        'sku', 'barcode', 'name', 'category_id', 'cost_price',
+        'sell_price', 'stock', 'unit', 'image', 'active'
     ];
 
     public function category()

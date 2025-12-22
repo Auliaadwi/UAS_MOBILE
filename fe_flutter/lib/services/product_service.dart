@@ -20,11 +20,23 @@ class ProductService {
     return list.map((e) => Product.fromJson(e)).toList();
   }
 
-  static Future<void> deleteProduct(int id) async {
-    await http.delete(
+  static Future<void> deleteProduct(int id, String? token) async {
+    final headers = {
+      'Accept': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
+
+    final res = await http.delete(
       Uri.parse('${Api.baseUrl}/products/$id'),
-      headers: {'Accept': 'application/json'},
+      headers: headers,
     );
+
+    if (res.statusCode != 200 && res.statusCode != 204) {
+      final body = res.body;
+      // ignore: avoid_print
+      print('deleteProduct failed: ${res.statusCode} - $body');
+      throw Exception('Gagal menghapus produk (${res.statusCode}): $body');
+    }
   }
 
   static Future<void> createProduct(Map<String, dynamic> data, String? token) async {

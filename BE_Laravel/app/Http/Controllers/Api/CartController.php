@@ -34,13 +34,7 @@ class CartController extends Controller
     {
         $cart = Cart::where('code', $code)
             ->with('items.product')
-            ->first();
-
-        if (! $cart) {
-            return response()->json([
-                'message' => 'Cart not found or inactive'
-            ], 404);
-        }
+            ->firstOrFail();
 
         return response()->json($cart);
     }
@@ -57,20 +51,9 @@ class CartController extends Controller
 
         $cart = Cart::where('code', $code)
             ->where('status', 'active')
-            ->first();
+            ->firstOrFail();
 
-        if (! $cart) {
-            return response()->json([
-                'message' => 'Cart not found or inactive'
-            ], 404);
-        }
-
-        $product = Product::where('sku', $request->sku)->first();
-        if (! $product) {
-            return response()->json([
-                'message' => 'Product not found for provided SKU'
-            ], 404);
-        }
+        $product = Product::where('sku', $request->sku)->firstOrFail();
 
         $qty = $request->qty ?? 1;
 
@@ -114,23 +97,11 @@ class CartController extends Controller
 
         $cart = Cart::where('code', $code)
             ->where('status', 'active')
-            ->first();
-
-        if (! $cart) {
-            return response()->json([
-                'message' => 'Cart not found or inactive'
-            ], 404);
-        }
+            ->firstOrFail();
 
         $item = CartItem::where('id', $itemId)
             ->where('cart_id', $cart->id)
-            ->first();
-
-        if (! $item) {
-            return response()->json([
-                'message' => 'Cart item not found'
-            ], 404);
-        }
+            ->firstOrFail();
 
         if ($item->product->stock < $request->qty) {
             return response()->json([
@@ -150,13 +121,7 @@ class CartController extends Controller
     {
         $cart = Cart::where('code', $code)
             ->where('status', 'active')
-            ->first();
-
-        if (! $cart) {
-            return response()->json([
-                'message' => 'Cart not found or inactive'
-            ], 404);
-        }
+            ->firstOrFail();
 
         CartItem::where('id', $itemId)
             ->where('cart_id', $cart->id)

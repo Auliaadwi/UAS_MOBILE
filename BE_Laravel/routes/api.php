@@ -70,8 +70,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/products/import', [ProductController::class, 'import']);
         Route::put('/products/{id}', [ProductController::class, 'update']);
         Route::delete('/products/{id}', [ProductController::class, 'destroy']);
-        Route::post('/products/import', [ProductController::class, 'import']);
-
+        
         // Stock
         Route::post('/products/{id}/adjust-stock', [StockController::class, 'adjust']);
 

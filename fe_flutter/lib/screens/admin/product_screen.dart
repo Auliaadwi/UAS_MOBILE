@@ -104,12 +104,38 @@ class _ProductScreenState extends State<ProductScreen> {
                         },
                       ),
                       IconButton(
-                        icon:
-                            const Icon(Icons.delete, color: Colors.red),
+                        icon: const Icon(Icons.delete, color: Colors.red),
                         onPressed: () async {
-                          await ProductService.deleteProduct(p.id);
-                          if (!mounted) return;
-                          refresh();
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (_) => AlertDialog(
+                              title: const Text('Hapus Produk'),
+                              content: Text('Hapus produk "${p.name}"?'),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context, false),
+                                  child: const Text('Batal'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context, true),
+                                  child: const Text('Hapus'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirmed != true) return;
+
+                          final token = context.read<AuthProvider>().token;
+                          try {
+                            await ProductService.deleteProduct(p.id, token);
+                            if (!mounted) return;
+                            refresh();
+                          } catch (e) {
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Gagal hapus produk: $e')),
+                            );
+                          }
                         },
                       ),
                     ],

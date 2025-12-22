@@ -4,6 +4,7 @@ import 'dart:html' as html;
 
 import '../../providers/auth_provider.dart';
 import '../login_screen.dart';
+import 'scanner_screen.dart';
 import '../../models/product.dart';
 import '../../services/product_service.dart';
 import '../../services/cart_service.dart';
@@ -236,6 +237,40 @@ class _PosScreenState extends State<PosScreen> {
       appBar: AppBar(
         title: const Text("POS Kasir"),
         actions: [
+          IconButton(
+            tooltip: 'Scan Barcode',
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: () async {
+              // open scanner and await result
+              final code = await Navigator.push<String?>(
+                context,
+                MaterialPageRoute(builder: (_) => const ScannerScreen()),
+              );
+              if (code == null || code.isEmpty) return;
+
+              // try to find product by SKU from server
+              try {
+                final products = await ProductService.getProducts();
+                final match = products.where((p) => p.sku == code).toList();
+                if (match.isEmpty) {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Produk tidak ditemukan')), 
+                    );
+                  }
+                } else {
+                  // add first matched product
+                  addToCart(match.first);
+                }
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Gagal cari produk: $e')),
+                  );
+                }
+              }
+            },
+          ),
           IconButton(
             tooltip: 'Logout',
             icon: const Icon(Icons.logout),

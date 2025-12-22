@@ -19,6 +19,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   late TextEditingController nameCtrl;
   late TextEditingController skuCtrl;
+  late TextEditingController barcodeCtrl;
   late TextEditingController costCtrl;
   late TextEditingController sellCtrl;
   late TextEditingController stockCtrl;
@@ -31,6 +32,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
     nameCtrl = TextEditingController(text: widget.product?.name ?? '');
     skuCtrl = TextEditingController(text: widget.product?.sku ?? '');
+    barcodeCtrl = TextEditingController(text: widget.product?.barcode ?? '');
     costCtrl = TextEditingController(
         text: widget.product?.costPrice.toString() ?? '0');
     sellCtrl = TextEditingController(
@@ -43,6 +45,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   void dispose() {
     nameCtrl.dispose();
     skuCtrl.dispose();
+    barcodeCtrl.dispose();
     costCtrl.dispose();
     sellCtrl.dispose();
     stockCtrl.dispose();
@@ -67,6 +70,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     final data = {
       "name": nameCtrl.text,
       "sku": skuCtrl.text,
+      "barcode": barcodeCtrl.text,
       "cost_price": costCtrl.text,
       "sell_price": sellCtrl.text,
       "stock": stockCtrl.text,
@@ -120,6 +124,11 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 decoration: const InputDecoration(labelText: "SKU"),
                 validator: (v) =>
                     v == null || v.isEmpty ? "Wajib diisi" : null,
+              ),
+              TextFormField(
+                controller: barcodeCtrl,
+                decoration: const InputDecoration(labelText: "Barcode"),
+                validator: (v) => v == null || v.isEmpty ? "Wajib diisi" : null,
               ),
               
               TextFormField(
